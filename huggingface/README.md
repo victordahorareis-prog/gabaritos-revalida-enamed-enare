@@ -22,7 +22,7 @@ configs:
 
 Base aberta com o **gabarito oficial de cada questão** das provas anteriores do **REVALIDA** (Inep), do **ENAMED** (Inep) e do **ENARE** (Ebserh), com a **grande área, o tema e o assunto** de cada questão e o link para a questão completa.
 
-Mantida pelo [QuestõesMED PRO](https://questoesmedpro.com.br) e atualizada todo dia, sozinha, a partir do site.
+Mantida pelo [QuestõesMED PRO](https://questoesmedpro.com.br). Este é um espelho: a versão atualizada todo dia, sozinha, fica no [GitHub](https://github.com/victordahorareis-prog/gabaritos-revalida-enamed-enare).
 
 ## Arquivos
 
