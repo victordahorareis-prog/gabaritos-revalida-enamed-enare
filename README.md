@@ -4,6 +4,8 @@ Base aberta com o **gabarito oficial de cada questão** das provas anteriores do
 
 Mantida pelo [QuestõesMED PRO](https://questoesmedpro.com.br) e atualizada todo dia, sozinha, a partir do site.
 
+Também no Hugging Face: [questoesmedpro/gabaritos-revalida-enamed-enare](https://huggingface.co/datasets/questoesmedpro/gabaritos-revalida-enamed-enare).
+
 ## Arquivos
 
 | Arquivo | Formato |
