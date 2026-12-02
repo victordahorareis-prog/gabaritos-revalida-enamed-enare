@@ -1,0 +1,47 @@
+# Baixa a base do site todo dia e publica aqui (e no Hugging Face, se o segredo HF_TOKEN existir).
+name: Atualizar gabaritos
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar a base do site
+        run: |
+          UA="gabaritos-revalida-enamed-enare (+https://github.com/${GITHUB_REPOSITORY})"
+          curl -fsSL -A "$UA" https://questoesmedpro.com.br/dados/gabaritos.csv -o novo.csv
+          curl -fsSL -A "$UA" https://questoesmedpro.com.br/dados/gabaritos.json -o novo.json
+          python3 - <<'PY'
+          import csv, json
+          linhas = list(csv.DictReader(open("novo.csv", encoding="utf-8")))
+          dados = json.load(open("novo.json", encoding="utf-8"))
+          assert len(linhas) == len(dados) and len(linhas) > 1000, "base incompleta"
+          PY
+          mv novo.csv gabaritos.csv
+          mv novo.json gabaritos.json
+      - name: Publicar no GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gabaritos.csv gabaritos.json
+          if git diff --cached --quiet; then echo "sem mudanca"; else git commit -m "Atualiza gabaritos ($(date -u +%F))" && git push; fi
+      - name: Publicar no Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_REPO: ${{ vars.HF_REPO }}
+        if: env.HF_TOKEN != '' && env.HF_REPO != ''
+        run: |
+          pip install -q "huggingface_hub>=0.25"
+          mkdir -p hf && cp gabaritos.csv gabaritos.json LICENSE hf/ && cp huggingface/README.md hf/README.md
+          python3 - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          HfApi(token=os.environ["HF_TOKEN"]).upload_folder(
+              folder_path="hf", repo_id=os.environ["HF_REPO"], repo_type="dataset",
+              commit_message="Atualiza gabaritos (GitHub Actions)")
+          PY
